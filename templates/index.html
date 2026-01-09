@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion de Inventario</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
+</head>
+<body>
+
+<header>
+    <h1>Gestion de Stock</h1>
+</header>
+
+<main class="container">
+
+    <!-- mensajes -->
+    {% with messages = get_flashed_messages(with_categories=true) %}  <!-- muestra los mensajes de exito o error  (Ayuda de IA)-->
+    {% if messages %}
+    <div class="alerts">
+        {% for category, msg in messages %}
+            <div class="alert {{ category }}">{{ msg }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- busqueda -->
+    <section class="search-section">
+        <form action="/" method="GET" class="search-form">
+            <input
+                type="text"
+                name="q"
+                placeholder="Buscar producto..."
+                value="{{ request.args.get('q', '') }}"
+            >
+            <button type="submit" class="btn-search"> Buscar</button>
+
+            {% if request.args.get('q') %}
+                <a href="/" class="btn-clean">✖ Limpiar</a>
+            {% endif %}
+        </form>
+    </section>
+
+    <!-- formulario -->
+    <section class="form-section">
+        <h3>Agregar producto</h3>
+        <form action="/agregar" method="POST">
+            <input type="text" name="nombre" placeholder="Nombre" required>
+            <input type="number" name="precio" placeholder="Precio ($)" step="0.01" min="0" required>
+            <input type="number" name="stock" placeholder="Stock inicial" min="0" required>
+            <button type="submit">Guardar</button>
+        </form>
+    </section>
+
+    <!-- total -->
+    <div class="total-banner">
+        <p>
+             Valor estimado del inventario:
+            <strong>${{ "%.2f"|format(total|default(0)) }}</strong>
+        </p>
+    </div>
+
+    <!-- tabla -->
+    {% if not productos %}
+        <div class="empty-state">
+            <p>No hay productos en el inventario.</p>
+        </div>
+    {% else %}
+    <table class="inventory-table">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in productos %}
+            <tr>
+                <td>{{ p.nombre }}</td>
+                <td>${{ "%.2f"|format(p.precio) }}</td>
+                <td>
+                        {% if p.stock == 0 %}
+                            <span class="stock-badge stock-zero">Sin stock</span>
+                        {% elif p.stock <= 5 %}
+                            <span class="stock-badge stock-low">{{ p.stock }} unidades</span>
+                        {% else %}
+                            <span class="stock-badge stock-ok">{{ p.stock }} unidades</span>
+                        {% endif %}
+                </td>
+                <td class="actions">
+
+                     <a href="/editar/{{ p.id }}" class="btn-edit" title="Editar producto"> Editar</a>
+
+                    <!-- vender -->
+                    <form action="/vender/{{ p.id }}" method="POST">
+                        <button class="btn-sell" title="Vender 1 unidad">Venta</button>
+                    </form>
+
+                    <!-- eliminar -->
+                    <form action="/eliminar/{{ p.id }}" method="POST"
+                          onsubmit="return confirm('¿Eliminar {{ p.nombre }}?')">
+                        <button class="btn-delete" title="Eliminar">Eliminar</button>
+                    </form>
+
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+</main>
+
+</body>
+</html>

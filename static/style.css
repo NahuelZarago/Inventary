@@ -1,0 +1,230 @@
+/* variables para el color */
+:root {
+    --bg-light: #f4f6f8;
+    --card-bg: #ffffff;
+    --primary: #4CAF50;
+    --danger: #e53935;
+    --warning: #ff9800;
+    --text-main: #2c2c2c;
+    --text-muted: #6b7280;
+    --border: #e0e0e0;
+}
+
+/* resetear */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* body */
+body {
+    font-family: 'Inter', Arial, sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-main);
+    padding: 40px 20px;
+}
+
+/* titulo */
+h1 {
+    margin-bottom: 25px;
+    font-size: 28px;
+}
+
+/* contenedor*/
+.container {
+    max-width: 900px;
+    margin: auto;
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* formulario (IA ayuda)*/
+.form {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+
+.form input {              
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.form input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+/* boton guardar (ayua de la IA)*/
+.btn-save {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-save:hover {
+    opacity: 0.9;
+}
+
+/* tabla*/
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background-color: #2f2f2f;
+    color: white;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+tbody tr:hover {
+    background-color: #f1f1f1;
+}
+
+/* stock*/
+.stock-zero {
+    color: var(--danger);
+    font-weight: bold;
+}
+
+.stock-ok {
+    color: var(--primary);
+    font-weight: bold;
+}
+
+/* acciones*/
+.actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* bottones */
+.btn {
+    border: none;
+    padding: 6px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+    color: white;
+}
+
+.btn-sale {
+    background-color: var(--warning);
+}
+
+.btn-delete {
+    background-color: var(--danger);
+}
+
+.btn:hover {
+    opacity: 0.85;
+}
+
+/* Separadores*/
+section {
+    margin-bottom: 25px;
+}
+
+/* input */
+input {
+    background-color: #fafafa;
+}
+
+input::placeholder {
+    color: #9ca3af;
+}
+
+/* boton mejor IA ayuda*/
+button {
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+/* encabezado de tabla */
+thead {
+    background: linear-gradient(135deg, #2f2f2f, #444);
+}
+
+tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+/* Sistema del stock */
+.stock-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.stock-low {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.stock-zero {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+.stock-ok {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+/* Sistema del stock (IA)*/
+.stock-badge {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 13px;
+    display: inline-block;
+}
+
+.stock-ok {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.stock-low {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.stock-zero {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+.btn-edit {
+    background-color: #0d6efd;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.btn-edit:hover {
+    opacity: 0.85;
+}
