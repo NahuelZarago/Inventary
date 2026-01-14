@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ingresos y Gastos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <h1>💰 Ingresos y Gastos</h1>
+    <a href="/" class="btn info">⬅ Volver</a>
+</header>
+
+<main class="dashboard">
+
+    <!-- formulario -->
+    <form action="/movimientos" method="POST" class="add-form">
+        <select name="tipo" required>
+            <option value="ingreso">Ingreso</option>
+            <option value="gasto">Gasto</option>
+        </select>
+        <input type="text" name="descripcion" placeholder="Descripción" required>
+        <input type="number" name="monto" placeholder="Monto $" step="0.01" min="0" required>
+        <button class="btn-save">Registrar</button>
+    </form>
+
+    <!-- resumen -->
+    <section class="stats">
+        <div class="card success">
+            <h4>Total ingresos</h4>
+            <p>${{ "%.2f"|format(total_ingresos) }}</p>
+        </div>
+        <div class="card danger">
+            <h4>Total gastos</h4>
+            <p>${{ "%.2f"|format(total_gastos) }}</p>
+        </div>
+        <div class="card info">
+            <h4>Balance</h4>
+            <p>${{ "%.2f"|format(balance) }}</p>
+        </div>
+    </section>
+
+    <!-- tabla -->
+    {% if registros %}
+    <table class="inventory-table">
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Descripción</th>
+                <th>Monto</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in registros %}
+            <tr>
+                <td>{{ r.tipo }}</td>
+                <td>{{ r.descripcion }}</td>
+                <td>${{ "%.2f"|format(r.monto) }}</td>
+                <td>{{ r.fecha }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <div class="empty">No hay movimientos registrados</div>
+    {% endif %}
+
+</main>
+
+</body>
+</html>

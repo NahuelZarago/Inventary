@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Historial de Ventas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <h1>🧾 Historial de Ventas</h1>
+    <a href="/" class="btn info">⬅ Volver</a>
+</header>
+
+<main class="dashboard">
+    {% if ventas %}
+    <table class="inventory-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio unitario</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for v in ventas %}
+            <tr>
+                <td>{{ v.id }}</td>
+                <td>{{ v.nombre }}</td>
+                <td>{{ v.cantidad }}</td>
+                <td>${{ "%.2f"|format(v.precio_unitario) }}</td>
+                <td>{{ v.fecha }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <div class="empty">No hay ventas registradas</div>
+    {% endif %}
+</main>
+
+</body>
+</html>

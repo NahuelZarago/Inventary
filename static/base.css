@@ -1,0 +1,13 @@
+:root {
+  --bg-main: #0e1113;          /* fondo general */
+  --bg-card: #161a1d;          /* cards */
+  --bg-panel: #1c2126;         /* paneles */
+  --primary: #22c55e;          /* verde principal */
+  --primary-soft: #16a34a;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --text-main: #e5e7eb;
+  --text-muted: #9ca3af;
+  --border: #2a2f35;
+  --shadow: 0 10px 30px rgba(0,0,0,.45);
+}

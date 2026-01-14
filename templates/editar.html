@@ -3,21 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <title>Editar producto</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
 <div class="container">
-    <h1>Editar producto</h1>
+    <h2>Editar producto</h2>
 
-    <form method="POST" class="form">
-        <input type="text" name="nombre" value="{{ producto.nombre }}" required>
-        <input type="number" step="0.01" name="precio" value="{{ producto.precio }}" required>
-        <input type="number" name="stock" value="{{ producto.stock }}" required>
+    <form action="/editar/{{ producto.id }}" method="POST" class="form">
+    <input type="text" name="nombre" value="{{ producto.nombre }}" required>
+    <input type="number" name="precio_compra" value="{{ producto.precio_compra }}" step="0.01" required>
+    <input type="number" name="precio_venta" value="{{ producto.precio_venta }}" step="0.01" required>
+    <input type="number" name="stock" value="{{ producto.stock }}" required>
 
-        <button type="submit" class="btn-save">Guardar cambios</button>
-        <a href="/" class="btn btn-delete">Cancelar</a>
-    </form>
+    <select name="proveedor_id" required>
+        {% for pr in proveedores %}
+            <option value="{{ pr.id }}" {% if pr.id == producto.proveedor_id %}selected{% endif %}>
+                {{ pr.nombre }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button class="btn-edit">Guardar cambios</button>
+    <a href="/" class="btn-cancel">Cancelar</a>
+</form>
+
 </div>
 
 </body>

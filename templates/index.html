@@ -2,20 +2,42 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion de Inventario</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
 </head>
+
 <body>
 
-<header>
-    <h1>Gestion de Stock</h1>
+<!-- ===== SIDEBAR ===== -->
+<aside id="sidebar" class="sidebar">
+  <h3>Inventario</h3>
+  <nav>
+    <a href="/productos.html">Productos</a>
+    <a href="/ventas.html">Ventas</a>
+    <a href="/movimientos.html">Movimientos</a>
+    <a href="/proveedores.html">Proveedores</a>
+    <a href="/ajustes.html">Ajustes</a>
+  </nav>
+</aside>
+
+<div id="overlay" class="overlay"></div>
+
+<!-- ===== TOPBAR ===== -->
+<header class="topbar">
+  <button id="menu-toggle" class="hamburger">☰</button>
+
+  <div class="topbar-content">
+    <h1>Gestión de Stock</h1>
+    <span>Panel de control</span>
+  </div>
 </header>
 
-<main class="container">
+<!-- ===== MAIN ===== -->
+<main class="dashboard with-sidebar">
 
-    <!-- mensajes -->
-    {% with messages = get_flashed_messages(with_categories=true) %}  <!-- muestra los mensajes de exito o error  (Ayuda de IA)-->
+    <!-- alertas -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
     <div class="alerts">
         {% for category, msg in messages %}
@@ -25,94 +47,134 @@
     {% endif %}
     {% endwith %}
 
-    <!-- busqueda -->
-    <section class="search-section">
-        <form action="/" method="GET" class="search-form">
-            <input
-                type="text"
-                name="q"
-                placeholder="Buscar producto..."
-                value="{{ request.args.get('q', '') }}"
-            >
-            <button type="submit" class="btn-search"> Buscar</button>
+    <!-- cards -->
+    <section class="stats">
+        <div class="stat-card">
+            <h4>Total productos</h4>
+            <p>{{ productos|length }}</p>
+        </div>
 
+        <div class="stat-card">
+            <h4>Valor inventario</h4>
+            <p>${{ "%.2f"|format(total) }}</p>
+        </div>
+
+        <div class="stat-card warning">
+            <h4>Stock bajo</h4>
+            <p>{{ stock_bajo }}</p>
+        </div>
+
+        <div class="stat-card info">
+            <h4>Ganancia estimada</h4>
+            <p>${{ "%.2f"|format(ganancia_estimada) }}</p>
+        </div>
+
+        <div class="stat-card success">
+            <h4>Total vendido</h4>
+            <p>${{ "%.2f"|format(total_vendido) }}</p>
+        </div>
+
+        <div class="stat-card danger">
+            <h4>Balance</h4>
+            <p>${{ "%.2f"|format(balance) }}</p>
+        </div>
+    </section>
+
+    <!-- acciones -->
+    <section class="panel">
+
+        <!-- buscador -->
+        <form class="search-form" method="GET">
+            <input type="text" name="q" placeholder="🔍 Buscar producto..."
+                   value="{{ request.args.get('q','') }}">
+            <button>Buscar</button>
             {% if request.args.get('q') %}
-                <a href="/" class="btn-clean">✖ Limpiar</a>
+                <a href="/" class="btn-clean">Limpiar</a>
             {% endif %}
         </form>
-    </section>
 
-    <!-- formulario -->
-    <section class="form-section">
-        <h3>Agregar producto</h3>
-        <form action="/agregar" method="POST">
-            <input type="text" name="nombre" placeholder="Nombre" required>
-            <input type="number" name="precio" placeholder="Precio ($)" step="0.01" min="0" required>
-            <input type="number" name="stock" placeholder="Stock inicial" min="0" required>
-            <button type="submit">Guardar</button>
+        <!-- agregar -->
+        <form class="add-form" action="/agregar" method="POST">
+            <input type="text" name="nombre" placeholder="Producto" required>
+            <input type="number" name="precio_compra" placeholder="Precio compra $" step="0.01" min="0" required>
+            <input type="number" name="precio_venta" placeholder="Precio venta $" step="0.01" min="0" required>
+            <input type="number" name="stock" placeholder="Stock" min="0" required>
+
+            <select name="proveedor_id" required>
+                <option value="">Seleccionar proveedor</option>
+                {% for pr in proveedores %}
+                    <option value="{{ pr.id }}">{{ pr.nombre }}</option>
+                {% endfor %}
+            </select>
+
+            <button class="btn-save">Agregar</button>
         </form>
-    </section>
 
-    <!-- total -->
-    <div class="total-banner">
-        <p>
-             Valor estimado del inventario:
-            <strong>${{ "%.2f"|format(total|default(0)) }}</strong>
-        </p>
-    </div>
+    </section>
 
     <!-- tabla -->
-    {% if not productos %}
-        <div class="empty-state">
-            <p>No hay productos en el inventario.</p>
-        </div>
-    {% else %}
+    {% if productos %}
     <table class="inventory-table">
         <thead>
             <tr>
                 <th>Producto</th>
-                <th>Precio</th>
+                <th>Proveedor</th>
+                <th>Precio compra</th>
+                <th>Precio venta</th>
                 <th>Stock</th>
                 <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
-            {% for p in productos %}
+        {% for p in productos %}
             <tr>
                 <td>{{ p.nombre }}</td>
-                <td>${{ "%.2f"|format(p.precio) }}</td>
-                <td>
-                        {% if p.stock == 0 %}
-                            <span class="stock-badge stock-zero">Sin stock</span>
-                        {% elif p.stock <= 5 %}
-                            <span class="stock-badge stock-low">{{ p.stock }} unidades</span>
-                        {% else %}
-                            <span class="stock-badge stock-ok">{{ p.stock }} unidades</span>
-                        {% endif %}
-                </td>
+                <td>{{ p.proveedor or "—" }}</td>
+                <td>${{ "%.2f"|format(p.precio_compra) }}</td>
+                <td>${{ "%.2f"|format(p.precio_venta) }}</td>
+                <td>{{ p.stock }}</td>
                 <td class="actions">
+                    <a href="/editar/{{ p.id }}" class="btn info">✏️</a>
 
-                     <a href="/editar/{{ p.id }}" class="btn-edit" title="Editar producto"> Editar</a>
-
-                    <!-- vender -->
                     <form action="/vender/{{ p.id }}" method="POST">
-                        <button class="btn-sell" title="Vender 1 unidad">Venta</button>
+                        <button class="btn warning">➖</button>
                     </form>
 
-                    <!-- eliminar -->
                     <form action="/eliminar/{{ p.id }}" method="POST"
                           onsubmit="return confirm('¿Eliminar {{ p.nombre }}?')">
-                        <button class="btn-delete" title="Eliminar">Eliminar</button>
+                        <button class="btn danger">🗑️</button>
                     </form>
-
                 </td>
             </tr>
-            {% endfor %}
+        {% endfor %}
         </tbody>
     </table>
+    {% else %}
+        <div class="empty">No hay productos cargados</div>
     {% endif %}
 
 </main>
+
+<script>
+  const toggle = document.getElementById("menu-toggle");
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("overlay");
+
+  function closeSidebar() {
+    sidebar.classList.remove("open");
+    overlay.classList.remove("open");
+  }
+
+  toggle.addEventListener("click", () => {
+    sidebar.classList.toggle("open");
+    overlay.classList.toggle("open");
+  });
+
+  overlay.addEventListener("click", closeSidebar);
+</script>
+
+
+
 
 </body>
 </html>
